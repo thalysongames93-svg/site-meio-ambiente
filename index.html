@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secretaria de Meio Ambiente — Denúncias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;0,800;1,600&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#122A1E;
+    --ink-soft:#4E6459;
+    --bg:#F1FAF2;
+    --bg-alt:#E7F6E9;
+    --card:#FFFFFF;
+    --leaf:#1FA35C;
+    --leaf-dark:#12723F;
+    --leaf-bright:#5FD98A;
+    --sky:#1F9FD8;
+    --sun:#FFB020;
+    --coral:#FF6552;
+    --purple:#8B6BE0;
+    --pink:#E85B9B;
+    --slate:#6B7B93;
+    --line: rgba(18,42,30,0.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(900px 500px at 100% -10%, #E3F7E8 0%, transparent 60%),
+      radial-gradient(700px 400px at -5% 10%, #E0F3FA 0%, transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    color:var(--ink);
+    margin:0;
+  }
+  .mono{ font-family:'IBM Plex Mono', monospace; letter-spacing:0.02em; }
+  a{color:inherit;}
+  button{ font-family:inherit; cursor:pointer; }
+  .app{ max-width:1080px; margin:0 auto; padding:0 20px 80px; }
+
+  /* Header */
+  header.top{
+    background:linear-gradient(100deg, var(--leaf-dark) 0%, var(--leaf) 55%, #17966B 100%);
+    color:#fff;
+    box-shadow:0 2px 18px rgba(18,114,63,0.25);
+  }
+  .top-inner{
+    max-width:1080px; margin:0 auto; padding:16px 20px;
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .brand-mark{
+    width:42px;height:42px;border-radius:14px;
+    background:#fff; color:var(--leaf-dark);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif; font-weight:700; font-size:19px;
+    flex-shrink:0; box-shadow:0 3px 10px rgba(0,0,0,0.15);
+    transform:rotate(-4deg);
+  }
+  .brand-text .eyebrow{ font-size:11px; letter-spacing:0.12em; text-transform:uppercase; opacity:0.85; }
+  .brand-text h1{ font-size:19px; color:#fff; font-weight:700; }
+  nav.tabs{ display:flex; gap:4px; flex-wrap:wrap; }
+  nav.tabs button{
+    background:rgba(255,255,255,0.12); border:1px solid transparent; color:#fff;
+    padding:9px 16px; border-radius:999px; font-size:13.5px; font-weight:600;
+    opacity:0.92; transition:all .15s ease;
+  }
+  nav.tabs button:hover{ opacity:1; background:rgba(255,255,255,0.24); transform:translateY(-1px); }
+  nav.tabs button.active{ opacity:1; background:#fff; color:var(--leaf-dark); }
+
+  /* Views */
+  .view{ display:none; }
+  .view.active{ display:block; }
+
+  /* Hero */
+  .hero{
+    padding:60px 0 44px;
+    display:grid; grid-template-columns:1.25fr 1fr; gap:44px; align-items:center;
+  }
+  .hero .eyebrow{
+    display:inline-flex; align-items:center; gap:6px; font-size:12px; text-transform:uppercase;
+    letter-spacing:0.1em; color:var(--leaf-dark); font-weight:800; margin-bottom:14px;
+    background:var(--bg-alt); padding:6px 12px; border-radius:999px;
+  }
+  .hero h2{ font-size:44px; line-height:1.05; margin-bottom:18px; letter-spacing:-0.01em; }
+  .hero h2 em{ font-style:italic; color:var(--leaf-dark); }
+  .hero p.lead{ font-size:17px; color:var(--ink-soft); max-width:46ch; margin-bottom:26px; }
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; border:none; border-radius:999px;
+    padding:14px 24px; font-size:15px; font-weight:700; transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn-primary{ background:var(--leaf-dark); color:#fff; box-shadow:0 6px 16px rgba(18,114,63,0.3); }
+  .btn-primary:hover{ background:var(--leaf); transform:translateY(-2px); box-shadow:0 8px 20px rgba(18,114,63,0.38); }
+  .btn-ghost{ background:#fff; color:var(--leaf-dark); border:2px solid var(--bg-alt); }
+  .btn-ghost:hover{ border-color:var(--leaf); transform:translateY(-2px); }
+  .btn-row{ display:flex; gap:12px; flex-wrap:wrap; }
+
+  .stamp-demo{
+    background:linear-gradient(155deg, #FFFFFF 0%, var(--bg-alt) 100%);
+    border:1px solid var(--line); border-radius:20px;
+    padding:28px; position:relative; box-shadow:0 16px 40px rgba(18,114,63,0.14);
+  }
+  .stamp-demo .lbl{ font-size:11px; text-transform:uppercase; letter-spacing:0.1em; color:var(--ink-soft); font-weight:700; }
+  .stamp-demo .proto{ font-size:23px; margin:6px 0 16px; color:var(--leaf-dark); }
+  .stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:6px; }
+  .stat{ border-top:2px solid var(--bg-alt); padding-top:10px; }
+  .stat b{ display:block; font-size:26px; font-family:'Fraunces',serif; color:var(--ink); }
+  .stat span{ font-size:12px; color:var(--ink-soft); }
+
+  /* Categories grid on home */
+  .cat-strip{ padding:30px 0 40px; }
+  .cat-strip h3{ font-size:13px; text-transform:uppercase; letter-spacing:0.1em; color:var(--ink-soft); font-weight:700; margin-bottom:16px; }
+  .cat-chip-row{ display:flex; flex-wrap:wrap; gap:10px; }
+  .cat-chip{
+    display:inline-flex; align-items:center; gap:7px;
+    border:none; padding:9px 16px; border-radius:999px; font-size:13.5px; font-weight:700;
+    color:#fff; box-shadow:0 4px 10px rgba(0,0,0,0.1);
+  }
+
+  /* Form */
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:20px;
+    padding:34px; margin:32px 0; box-shadow:0 10px 30px rgba(18,42,30,0.06);
+  }
+  .panel h2{ font-size:27px; margin-bottom:6px; }
+  .panel .sub{ color:var(--ink-soft); font-size:14px; margin-bottom:28px; }
+  fieldset{ border:none; padding:0; margin:0 0 28px; }
+  legend{ font-family:'Fraunces',serif; font-weight:700; font-size:17px; padding:0 0 14px; color:var(--leaf-dark); }
+  label{ display:block; font-size:13px; font-weight:700; margin-bottom:6px; color:var(--ink); }
+  .hint{ font-size:12px; color:var(--ink-soft); margin-top:4px; }
+  input[type=text], input[type=tel], input[type=email], textarea, select{
+    width:100%; padding:12px 14px; border:1.5px solid var(--line); border-radius:12px;
+    font-family:inherit; font-size:14px; background:#FCFEFC; color:var(--ink);
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  input:focus, textarea:focus, select:focus{ outline:none; border-color:var(--leaf); box-shadow:0 0 0 4px rgba(31,163,92,0.15); }
+  textarea{ min-height:110px; resize:vertical; }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .field{ margin-bottom:16px; }
+  .required::after{ content:" *"; color:var(--coral); }
+
+  .cat-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .cat-btn{
+    display:flex; align-items:center; gap:8px;
+    border:1.5px solid var(--line); background:#FCFEFC; border-radius:12px; padding:12px 12px;
+    text-align:left; font-size:13px; font-weight:700; color:var(--ink-soft); transition:all .12s ease;
+  }
+  .cat-btn .ico{ font-size:17px; }
+  .cat-btn:hover{ border-color:var(--leaf); transform:translateY(-1px); }
+  .cat-btn.selected{ border-color:var(--leaf-dark); background:var(--bg-alt); color:var(--leaf-dark); box-shadow:0 4px 10px rgba(18,114,63,0.15); }
+
+  .suggestion{
+    display:none; align-items:center; gap:8px; background:#FFF3DE; border:1.5px solid var(--sun);
+    border-radius:12px; padding:11px 14px; font-size:13px; margin-top:10px; color:#7A4E00;
+  }
+  .suggestion.show{ display:flex; }
+  .suggestion b{ text-decoration:underline; cursor:pointer; }
+
+  .visibility-toggle{ display:flex; gap:12px; }
+  .vis-opt{
+    flex:1; border:1.5px solid var(--line); border-radius:14px; padding:16px; cursor:pointer; background:#FCFEFC; transition:all .12s ease;
+  }
+  .vis-opt:hover{ border-color:var(--leaf); }
+  .vis-opt.selected{ border-color:var(--leaf-dark); background:var(--bg-alt); box-shadow:0 4px 10px rgba(18,114,63,0.12); }
+  .vis-opt h4{ font-size:14px; margin:0 0 4px; font-weight:800; }
+  .vis-opt p{ font-size:12px; color:var(--ink-soft); margin:0; }
+
+  .upload-box{
+    border:2px dashed var(--line); border-radius:16px; padding:22px; text-align:center; background:#FCFEFC;
+  }
+  .upload-box input{ display:none; }
+  .upload-box label{ display:inline-block; margin:0; }
+  .thumbs{ display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+  .thumb{ position:relative; width:78px; height:78px; border-radius:10px; overflow:hidden; border:1px solid var(--line); }
+  .thumb img{ width:100%; height:100%; object-fit:cover; }
+  .thumb button{ position:absolute; top:3px; right:3px; background:rgba(18,42,30,0.75); color:#fff; border:none; border-radius:50%; width:18px; height:18px; font-size:11px; line-height:1; }
+
+  .name-note{ background:#FFF3DE; border-left:4px solid var(--sun); padding:11px 14px; font-size:12.5px; color:#7A4E00; border-radius:8px; margin-bottom:16px;}
+
+  .error-box{ background:#FFEAE6; border-left:4px solid var(--coral); color:#B8331F; padding:11px 14px; font-size:13px; border-radius:8px; margin-bottom:16px; display:none; }
+  .error-box.show{ display:block; }
+
+  /* Ticket / receipt (signature element) */
+  .ticket-wrap{ display:flex; justify-content:center; padding:20px 0 40px; }
+  .ticket{
+    position:relative; width:100%; max-width:480px; background:#fff;
+    border:2px solid var(--ink); border-radius:16px; padding:28px 26px 24px;
+    box-shadow:0 16px 40px rgba(18,42,30,0.16);
+  }
+  .ticket:before, .ticket:after{
+    content:""; position:absolute; top:50%; width:22px; height:22px; background:var(--bg);
+    border:2px solid var(--ink); border-radius:50%; transform:translateY(-50%);
+  }
+  .ticket:before{ left:-13px; }
+  .ticket:after{ right:-13px; }
+  .ticket .perf{
+    border-top:2px dashed var(--line); margin:18px 0;
+  }
+  .ticket .top-row{ display:flex; justify-content:space-between; align-items:flex-start; }
+  .ticket .eyebrow{ font-size:11px; text-transform:uppercase; letter-spacing:0.1em; color:var(--ink-soft); font-weight:700; }
+  .ticket .proto-num{ font-size:26px; margin:4px 0 2px; color:var(--leaf-dark); }
+  .ticket .stamp{
+    border:3px solid var(--coral); color:var(--coral); border-radius:50%; width:86px; height:86px;
+    display:flex; align-items:center; justify-content:center; text-align:center; font-size:11px; font-weight:800;
+    text-transform:uppercase; transform:rotate(-10deg); flex-shrink:0; line-height:1.15; letter-spacing:0.02em;
+  }
+  .ticket dl{ display:grid; grid-template-columns:auto 1fr; gap:7px 14px; font-size:13.5px; margin:0; }
+  .ticket dt{ color:var(--ink-soft); }
+  .ticket dd{ margin:0; font-weight:700; }
+
+  /* Consulta pública */
+  .search-row{ display:flex; gap:10px; margin-bottom:24px; }
+  .search-row input{ flex:1; }
+  table.reg{ width:100%; border-collapse:collapse; font-size:13.5px; }
+  table.reg th{ text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); font-weight:800; border-bottom:2px solid var(--bg-alt); padding:9px 10px; }
+  table.reg td{ padding:11px 10px; border-bottom:1px solid var(--line); }
+  table.reg tr:hover td{ background:var(--bg-alt); }
+  .badge{ display:inline-block; padding:4px 11px; border-radius:999px; font-size:11.5px; font-weight:800; }
+  .badge.analise{ background:#FFF3DE; color:#8A5F16; }
+  .badge.andamento{ background:#E1F2FA; color:var(--sky); }
+  .badge.resolvida{ background:var(--bg-alt); color:var(--leaf-dark); }
+  .badge.arquivada{ background:#EEF1F5; color:var(--slate); }
+
+  .empty{ text-align:center; padding:40px 20px; color:var(--ink-soft); }
+
+  /* Admin */
+  .login-box{ max-width:360px; margin:60px auto; text-align:center; }
+  .login-box .brand-mark{ margin:0 auto 16px; background:var(--leaf-dark); color:#fff; transform:none; }
+  .admin-toolbar{ display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px; }
+  .admin-note{ font-size:12px; color:#7A4E00; background:#FFF3DE; padding:11px 14px; border-radius:10px; margin-bottom:20px; }
+  .drawer{ background:var(--bg-alt); border:1px solid var(--line); border-radius:14px; padding:22px; margin-top:14px; }
+  .drawer .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .drawer h4{ font-size:12px; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); font-weight:800; margin:14px 0 4px; }
+  .drawer p{ margin:0; font-size:14px; }
+  .drawer img{ width:90px; height:90px; object-fit:cover; border-radius:10px; margin-right:8px; border:1px solid var(--line); }
+  select.status-select{ width:auto; padding:8px 10px; font-size:13px; border-radius:10px; }
+
+  footer{ text-align:center; padding:30px 20px; color:var(--ink-soft); font-size:12.5px; border-top:1px solid var(--line); margin-top:40px; }
+
+  @media (max-width:760px){
+    .hero{ grid-template-columns:1fr; padding-top:34px; }
+    .row2{ grid-template-columns:1fr; }
+    .cat-grid{ grid-template-columns:repeat(2,1fr); }
+    .visibility-toggle{ flex-direction:column; }
+    .drawer .grid2{ grid-template-columns:1fr; }
+  }
+  :focus-visible{ outline:2px solid var(--leaf-dark); outline-offset:2px; }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="brand-mark">MA</div>
+      <div class="brand-text">
+        <div class="eyebrow">Prefeitura Municipal</div>
+        <h1>Secretaria de Meio Ambiente</h1>
+      </div>
+    </div>
+    <nav class="tabs" id="mainNav">
+      <button data-view="home" class="active">Início</button>
+      <button data-view="form">Fazer denúncia</button>
+      <button data-view="consulta">Consultar protocolo</button>
+      <button data-view="admin">Painel da secretaria</button>
+    </nav>
+  </div>
+</header>
+
+<div class="app">
+
+  <!-- HOME -->
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">🌱 Canal de denúncias ambientais</div>
+        <h2 class="display">Viu uma irregularidade ambiental? <em>Registre aqui.</em></h2>
+        <p class="lead">Desmatamento, queimada, descarte irregular de lixo, poluição da água ou do ar — conte o que está acontecendo e onde. A secretaria analisa cada denúncia e você acompanha o andamento pelo número de protocolo.</p>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="showView('form')">Fazer denúncia →</button>
+          <button class="btn btn-ghost" onclick="showView('consulta')">Consultar protocolo</button>
+        </div>
+      </div>
+      <div class="stamp-demo">
+        <div class="lbl">Exemplo de protocolo gerado</div>
+        <div class="proto mono">MA-2026-004821</div>
+        <div class="stat-grid">
+          <div class="stat"><b id="statTotal">—</b><span>denúncias registradas</span></div>
+          <div class="stat"><b id="statResolvidas">—</b><span>já resolvidas</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cat-strip">
+      <h3>Tipos de irregularidade que reconhecemos</h3>
+      <div class="cat-chip-row" id="catChipRow"></div>
+    </div>
+  </section>
+
+  <!-- FORM -->
+  <section class="view" id="view-form">
+    <div class="panel">
+      <h2>Registrar denúncia</h2>
+      <p class="sub">Preencha os campos abaixo. Quanto mais detalhes, mais rápido a equipe consegue agir.</p>
+
+      <div class="error-box" id="formError"></div>
+
+      <fieldset>
+        <legend>O que está acontecendo</legend>
+        <div class="field">
+          <label class="required" for="descricao">Descreva a irregularidade</label>
+          <textarea id="descricao" placeholder="Ex: há três dias um caminhão está descartando entulho de obra às margens do córrego, próximo à ponte."></textarea>
+          <div class="suggestion" id="suggestionBox">
+            🔎 Pelo texto, isso parece <b id="suggestedCatText" onclick="acceptSuggestion()"></b> — clique para marcar essa categoria.
+          </div>
+        </div>
+        <div class="field">
+          <label class="required">Categoria da irregularidade</label>
+          <div class="cat-grid" id="catGrid"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Onde está acontecendo</legend>
+        <div class="row2">
+          <div class="field">
+            <label class="required" for="rua">Rua / local de referência</label>
+            <input type="text" id="rua" placeholder="Ex: Rua das Palmeiras, próximo ao nº 220">
+          </div>
+          <div class="field">
+            <label for="bairro">Bairro</label>
+            <input type="text" id="bairro" placeholder="Ex: Centro">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Fotos (opcional)</legend>
+        <div class="upload-box">
+          <label for="fotoInput" class="btn btn-ghost">Adicionar fotos</label>
+          <input type="file" id="fotoInput" accept="image/*" multiple onchange="handleFiles(event)">
+          <p class="hint">Até 3 imagens. Ajudam bastante a equipe a entender a situação.</p>
+          <div class="thumbs" id="thumbs"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Visibilidade</legend>
+        <div class="visibility-toggle" id="visToggle">
+          <div class="vis-opt selected" data-vis="publica">
+            <h4>Denúncia pública</h4>
+            <p>O protocolo, a categoria, a data e o status aparecem na consulta pública. Endereço, descrição, fotos e seu nome nunca ficam públicos.</p>
+          </div>
+          <div class="vis-opt" data-vis="privada">
+            <h4>Denúncia privada</h4>
+            <p>Só aparece para você, consultando pelo número de protocolo, e para a secretaria. Não entra na lista pública.</p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Seus dados</legend>
+        <div class="name-note">Por exigência legal, toda denúncia precisa de um nome responsável — mesmo as marcadas como públicas, seu nome nunca é exibido publicamente, fica restrito à secretaria.</div>
+        <div class="row2">
+          <div class="field">
+            <label class="required" for="nome">Nome completo</label>
+            <input type="text" id="nome" placeholder="Seu nome completo">
+          </div>
+          <div class="field">
+            <label for="cpf">CPF (opcional)</label>
+            <input type="text" id="cpf" placeholder="000.000.000-00">
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="telefone">Telefone (opcional)</label>
+            <input type="tel" id="telefone" placeholder="(00) 00000-0000">
+          </div>
+          <div class="field">
+            <label for="email">E-mail (opcional)</label>
+            <input type="email" id="email" placeholder="voce@email.com">
+          </div>
+        </div>
+      </fieldset>
+
+      <button class="btn btn-primary" onclick="submitDenuncia()">Enviar denúncia</button>
+    </div>
+
+    <!-- Receipt shown after submit -->
+    <div class="ticket-wrap" id="receiptWrap" style="display:none;">
+      <div class="ticket">
+        <div class="top-row">
+          <div>
+            <div class="eyebrow">Protocolo gerado</div>
+            <div class="proto-num mono" id="receiptProto">—</div>
+          </div>
+          <div class="stamp">Registrado</div>
+        </div>
+        <div class="perf"></div>
+        <dl>
+          <dt>Categoria</dt><dd id="receiptCat">—</dd>
+          <dt>Local</dt><dd id="receiptLocal">—</dd>
+          <dt>Visibilidade</dt><dd id="receiptVis">—</dd>
+          <dt>Data</dt><dd id="receiptDate">—</dd>
+        </dl>
+        <div class="perf"></div>
+        <p class="hint">Guarde este número para acompanhar o andamento em "Consultar protocolo".</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONSULTA -->
+  <section class="view" id="view-consulta">
+    <div class="panel">
+      <h2>Consultar protocolo</h2>
+      <p class="sub">Digite o número do protocolo para ver o status. Nenhum dado pessoal ou detalhe da denúncia é exibido aqui.</p>
+      <div class="search-row">
+        <input type="text" id="searchProto" placeholder="Ex: MA-2026-004821" class="mono">
+        <button class="btn btn-primary" onclick="searchProto()">Consultar</button>
+      </div>
+      <div id="searchResult"></div>
+    </div>
+
+    <div class="panel">
+      <h2 style="font-size:20px;">Denúncias públicas recentes</h2>
+      <p class="sub">Somente protocolo, categoria, data e status — sem endereço, descrição, fotos ou nome do denunciante.</p>
+      <div id="publicList"></div>
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section class="view" id="view-admin">
+    <div id="adminLogin" class="login-box">
+      <div class="brand-mark">MA</div>
+      <h2 style="margin-bottom:6px;">Painel da secretaria</h2>
+      <p class="sub" style="margin-bottom:20px;">Acesso restrito à equipe da Secretaria de Meio Ambiente.</p>
+      <input type="text" id="adminPass" placeholder="Senha de acesso" style="margin-bottom:12px;">
+      <button class="btn btn-primary" style="width:100%;" onclick="tryAdminLogin()">Entrar</button>
+      <p class="hint" style="margin-top:14px;">Protótipo — senha de demonstração: <span class="mono">meioambiente2026</span></p>
+    </div>
+    <div id="adminPanel" style="display:none;">
+      <div class="admin-note">Protótipo de demonstração: esta tela existe para mostrar como a equipe visualizaria e daria andamento às denúncias. Em produção, o acesso deve usar login individual, permissões por servidor e um servidor seguro — não uma senha fixa no código.</div>
+      <div class="admin-toolbar">
+        <h2 style="font-size:22px;">Todas as denúncias</h2>
+        <button class="btn btn-ghost" onclick="logoutAdmin()">Sair</button>
+      </div>
+      <div id="adminList"></div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  Protótipo do canal de denúncias ambientais — Secretaria de Meio Ambiente.<br>
+  Feito para apresentação interna. Antes do uso real, este sistema precisa de backend próprio, banco de dados seguro e adequação à LGPD.
+</footer>
+
+<script>
+/* ---------- Categorias e classificador por palavras-chave ---------- */
+const CATEGORIES = [
+  { id:"desmatamento", label:"Desmatamento", icon:"🌳", color:"#12723F", keywords:["desmat","derrub","corte de arvore","corte de árvore","supress","mata ciliar","floresta"] },
+  { id:"queimada", label:"Queimada / incêndio", icon:"🔥", color:"#FF6552", keywords:["queimada","incendio","incêndio","fogo","fumaca preta","fumaça preta","queimando"] },
+  { id:"agua", label:"Poluição da água", icon:"💧", color:"#1F9FD8", keywords:["rio","riacho","corrego","córrego","esgoto","nascente","lago","peixe morto","agua suja","água suja","poluicao da agua","poluição da água"] },
+  { id:"lixo", label:"Descarte irregular de lixo", icon:"🗑️", color:"#B8823A", keywords:["lixo","entulho","descarte","residuo","resíduo","lixao","lixão","jogando lixo","despejo"] },
+  { id:"sonora", label:"Poluição sonora", icon:"🔊", color:"#8B6BE0", keywords:["barulho","som alto","poluicao sonora","poluição sonora","buzina","alto-falante"] },
+  { id:"ar", label:"Poluição do ar", icon:"💨", color:"#6B7B93", keywords:["fumaca","fumaça","poeira","gases","ar poluido","ar poluído","chamine","chaminé","fabrica poluindo","fábrica poluindo"] },
+  { id:"animais", label:"Maus-tratos a animais", icon:"🐾", color:"#E85B9B", keywords:["maus-tratos","maus tratos","animal maltratado","cachorro","cavalo","abandono de animal","animais abandonados"] },
+  { id:"construcao", label:"Construção irregular em área protegida", icon:"🏗️", color:"#FFB020", keywords:["construcao irregular","construção irregular","area de preservacao","área de preservação","apa","loteamento irregular","obra irregular"] },
+  { id:"outros", label:"Outros", icon:"❓", color:"#4E6459", keywords:[] },
+];
+
+function normalize(str){
+  return (str||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+}
+
+function classify(text){
+  const t = normalize(text);
+  let best = null, bestScore = 0;
+  for(const cat of CATEGORIES){
+    if(cat.id==="outros") continue;
+    let score = 0;
+    for(const kw of cat.keywords){
+      if(t.includes(normalize(kw))) score++;
+    }
+    if(score > bestScore){ bestScore = score; best = cat; }
+  }
+  return bestScore > 0 ? best : null;
+}
+
+/* ---------- Navegação ---------- */
+function showView(name){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  document.getElementById("view-"+name).classList.add("active");
+  document.querySelectorAll("#mainNav button").forEach(b=>b.classList.toggle("active", b.dataset.view===name));
+  if(name==="consulta") renderPublicList();
+  if(name==="admin" && adminLoggedIn) renderAdminList();
+  window.scrollTo({top:0, behavior:"instant"});
+}
+document.getElementById("mainNav").addEventListener("click", e=>{
+  const btn = e.target.closest("button[data-view]");
+  if(btn) showView(btn.dataset.view);
+});
+
+/* ---------- Render categoria chips (home) e grid (form) ---------- */
+function renderCatChips(){
+  document.getElementById("catChipRow").innerHTML = CATEGORIES.map(c=>
+    `<span class="cat-chip" style="background:${c.color}">${c.icon} ${c.label}</span>`
+  ).join("");
+}
+let selectedCat = null;
+function renderCatGrid(){
+  document.getElementById("catGrid").innerHTML = CATEGORIES.map(c=>
+    `<button type="button" class="cat-btn" data-cat="${c.id}" onclick="selectCat('${c.id}')"><span class="ico">${c.icon}</span> ${c.label}</button>`
+  ).join("");
+}
+function selectCat(id){
+  selectedCat = id;
+  document.querySelectorAll(".cat-btn").forEach(b=>b.classList.toggle("selected", b.dataset.cat===id));
+  document.getElementById("suggestionBox").classList.remove("show");
+}
+document.getElementById("descricao").addEventListener("input", e=>{
+  const guess = classify(e.target.value);
+  const box = document.getElementById("suggestionBox");
+  if(guess && guess.id !== selectedCat){
+    document.getElementById("suggestedCatText").textContent = guess.label;
+    box.dataset.catId = guess.id;
+    box.classList.add("show");
+  } else {
+    box.classList.remove("show");
+  }
+});
+function acceptSuggestion(){
+  const id = document.getElementById("suggestionBox").dataset.catId;
+  selectCat(id);
+}
+
+/* ---------- Visibilidade toggle ---------- */
+let selectedVis = "publica";
+document.getElementById("visToggle").addEventListener("click", e=>{
+  const opt = e.target.closest(".vis-opt");
+  if(!opt) return;
+  selectedVis = opt.dataset.vis;
+  document.querySelectorAll(".vis-opt").forEach(o=>o.classList.toggle("selected", o===opt));
+});
+
+/* ---------- Upload de fotos (redimensiona no navegador) ---------- */
+let photos = [];
+function handleFiles(e){
+  const files = Array.from(e.target.files).slice(0, 3 - photos.length);
+  files.forEach(file=>{
+    const img = new Image();
+    const reader = new FileReader();
+    reader.onload = ev=>{
+      img.onload = ()=>{
+        const canvas = document.createElement("canvas");
+        const maxW = 480;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.7);
+        photos.push(dataUrl);
+        renderThumbs();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  e.target.value = "";
+}
+function renderThumbs(){
+  document.getElementById("thumbs").innerHTML = photos.map((p,i)=>
+    `<div class="thumb"><img src="${p}"><button onclick="removePhoto(${i})" aria-label="Remover foto">✕</button></div>`
+  ).join("");
+}
+function removePhoto(i){ photos.splice(i,1); renderThumbs(); }
+
+/* ---------- Envio da denúncia ---------- */
+function pad(n){ return String(n).padStart(6,"0"); }
+function genProtocolo(){
+  const year = new Date().getFullYear();
+  const rand = Math.floor(Math.random()*999999);
+  return `MA-${year}-${pad(rand)}`;
+}
+
+async function submitDenuncia(){
+  const descricao = document.getElementById("descricao").value.trim();
+  const rua = document.getElementById("rua").value.trim();
+  const bairro = document.getElementById("bairro").value.trim();
+  const nome = document.getElementById("nome").value.trim();
+  const cpf = document.getElementById("cpf").value.trim();
+  const telefone = document.getElementById("telefone").value.trim();
+  const email = document.getElementById("email").value.trim();
+
+  const errBox = document.getElementById("formError");
+  const missing = [];
+  if(!descricao) missing.push("descrição da irregularidade");
+  if(!selectedCat) missing.push("categoria");
+  if(!rua) missing.push("rua / local de referência");
+  if(!nome) missing.push("nome completo");
+  if(missing.length){
+    errBox.textContent = "Antes de enviar, preencha: " + missing.join(", ") + ".";
+    errBox.classList.add("show");
+    errBox.scrollIntoView({behavior:"smooth", block:"center"});
+    return;
+  }
+  errBox.classList.remove("show");
+
+  const protocolo = genProtocolo();
+  const catObj = CATEGORIES.find(c=>c.id===selectedCat);
+  const denuncia = {
+    protocolo, categoria: catObj.label, categoriaId: catObj.id,
+    descricao, rua, bairro, nome, cpf, telefone, email,
+    publico: selectedVis === "publica",
+    fotos: photos,
+    status: "Em análise",
+    data: new Date().toISOString(),
+  };
+
+  try{
+    await window.storage.set(`denuncia:${protocolo}`, JSON.stringify(denuncia), true);
+    const idxRes = await safeGet("indice-protocolos", true);
+    const idx = idxRes ? JSON.parse(idxRes.value) : [];
+    idx.push(protocolo);
+    await window.storage.set("indice-protocolos", JSON.stringify(idx), true);
+  }catch(err){
+    errBox.textContent = "Não foi possível registrar agora. Tente novamente em instantes.";
+    errBox.classList.add("show");
+    console.error(err);
+    return;
+  }
+
+  // Mostrar recibo
+  document.getElementById("receiptProto").textContent = protocolo;
+  document.getElementById("receiptCat").textContent = catObj.label;
+  document.getElementById("receiptLocal").textContent = bairro ? `${rua} — ${bairro}` : rua;
+  document.getElementById("receiptVis").textContent = denuncia.publico ? "Pública" : "Privada";
+  document.getElementById("receiptDate").textContent = new Date().toLocaleDateString("pt-BR");
+  document.getElementById("receiptWrap").style.display = "flex";
+  document.getElementById("receiptWrap").scrollIntoView({behavior:"smooth", block:"center"});
+
+  // Reset form
+  document.getElementById("descricao").value = "";
+  document.getElementById("rua").value = "";
+  document.getElementById("bairro").value = "";
+  document.getElementById("nome").value = "";
+  document.getElementById("cpf").value = "";
+  document.getElementById("telefone").value = "";
+  document.getElementById("email").value = "";
+  selectedCat = null; photos = [];
+  document.querySelectorAll(".cat-btn").forEach(b=>b.classList.remove("selected"));
+  renderThumbs();
+  refreshStats();
+}
+
+async function safeGet(key, shared){
+  try{ return await window.storage.get(key, shared); }
+  catch(e){ return null; }
+}
+
+/* ---------- Consulta pública ---------- */
+async function searchProto(){
+  const val = document.getElementById("searchProto").value.trim().toUpperCase();
+  const box = document.getElementById("searchResult");
+  if(!val){ box.innerHTML = ""; return; }
+  const res = await safeGet(`denuncia:${val}`, true);
+  if(!res){
+    box.innerHTML = `<div class="empty">Nenhuma denúncia encontrada com esse protocolo.</div>`;
+    return;
+  }
+  const d = JSON.parse(res.value);
+  box.innerHTML = ticketRowHTML(d);
+}
+
+function badgeClass(status){
+  if(status==="Em análise") return "analise";
+  if(status==="Em andamento") return "andamento";
+  if(status==="Resolvida") return "resolvida";
+  return "arquivada";
+}
+function ticketRowHTML(d){
+  return `<table class="reg"><thead><tr><th>Protocolo</th><th>Categoria</th><th>Data</th><th>Status</th></tr></thead>
+  <tbody><tr><td class="mono">${d.protocolo}</td><td>${d.categoria}</td><td>${new Date(d.data).toLocaleDateString("pt-BR")}</td>
+  <td><span class="badge ${badgeClass(d.status)}">${d.status}</span></td></tr></tbody></table>`;
+}
+
+async function renderPublicList(){
+  const el = document.getElementById("publicList");
+  const idxRes = await safeGet("indice-protocolos", true);
+  if(!idxRes){ el.innerHTML = `<div class="empty">Nenhuma denúncia registrada ainda.</div>`; return; }
+  const idx = JSON.parse(idxRes.value);
+  const rows = [];
+  for(const proto of idx.slice().reverse()){
+    const r = await safeGet(`denuncia:${proto}`, true);
+    if(!r) continue;
+    const d = JSON.parse(r.value);
+    if(d.publico) rows.push(d);
+  }
+  if(!rows.length){ el.innerHTML = `<div class="empty">Nenhuma denúncia pública no momento.</div>`; return; }
+  el.innerHTML = `<table class="reg"><thead><tr><th>Protocolo</th><th>Categoria</th><th>Data</th><th>Status</th></tr></thead><tbody>
+  ${rows.map(d=>`<tr><td class="mono">${d.protocolo}</td><td>${d.categoria}</td><td>${new Date(d.data).toLocaleDateString("pt-BR")}</td><td><span class="badge ${badgeClass(d.status)}">${d.status}</span></td></tr>`).join("")}
+  </tbody></table>`;
+}
+
+/* ---------- Painel administrativo ---------- */
+const ADMIN_PASS = "meioambiente2026";
+let adminLoggedIn = false;
+function tryAdminLogin(){
+  const val = document.getElementById("adminPass").value;
+  if(val === ADMIN_PASS){
+    adminLoggedIn = true;
+    document.getElementById("adminLogin").style.display = "none";
+    document.getElementById("adminPanel").style.display = "block";
+    renderAdminList();
+  } else {
+    alert("Senha incorreta (demonstração: meioambiente2026)");
+  }
+}
+function logoutAdmin(){
+  adminLoggedIn = false;
+  document.getElementById("adminLogin").style.display = "block";
+  document.getElementById("adminPanel").style.display = "none";
+  document.getElementById("adminPass").value = "";
+}
+
+async function renderAdminList(){
+  const el = document.getElementById("adminList");
+  const idxRes = await safeGet("indice-protocolos", true);
+  if(!idxRes){ el.innerHTML = `<div class="empty">Nenhuma denúncia registrada ainda.</div>`; return; }
+  const idx = JSON.parse(idxRes.value);
+  const rows = [];
+  for(const proto of idx.slice().reverse()){
+    const r = await safeGet(`denuncia:${proto}`, true);
+    if(r) rows.push(JSON.parse(r.value));
+  }
+  if(!rows.length){ el.innerHTML = `<div class="empty">Nenhuma denúncia registrada ainda.</div>`; return; }
+
+  el.innerHTML = `<table class="reg"><thead><tr><th>Protocolo</th><th>Categoria</th><th>Local</th><th>Visib.</th><th>Status</th><th></th></tr></thead><tbody>
+  ${rows.map(d=>`<tr>
+    <td class="mono">${d.protocolo}</td>
+    <td>${d.categoria}</td>
+    <td>${d.bairro ? d.bairro : d.rua}</td>
+    <td>${d.publico?"Pública":"Privada"}</td>
+    <td><span class="badge ${badgeClass(d.status)}">${d.status}</span></td>
+    <td><button class="btn btn-ghost" style="padding:6px 12px;font-size:12px;" onclick="toggleDrawer('${d.protocolo}')">Ver</button></td>
+  </tr><tr id="drawer-${d.protocolo}" style="display:none;"><td colspan="6">${adminDrawerHTML(d)}</td></tr>`).join("")}
+  </tbody></table>`;
+}
+
+function adminDrawerHTML(d){
+  return `<div class="drawer">
+    <div class="grid2">
+      <div>
+        <h4>Denunciante</h4><p>${d.nome}</p>
+        ${d.cpf?`<h4>CPF</h4><p>${d.cpf}</p>`:""}
+        ${d.telefone?`<h4>Telefone</h4><p>${d.telefone}</p>`:""}
+        ${d.email?`<h4>E-mail</h4><p>${d.email}</p>`:""}
+      </div>
+      <div>
+        <h4>Local</h4><p>${d.rua}${d.bairro?" — "+d.bairro:""}</p>
+        <h4>Status</h4>
+        <select class="status-select" onchange="updateStatus('${d.protocolo}', this.value)">
+          ${["Em análise","Em andamento","Resolvida","Arquivada"].map(s=>`<option ${s===d.status?"selected":""}>${s}</option>`).join("")}
+        </select>
+      </div>
+    </div>
+    <h4>Descrição</h4><p>${d.descricao}</p>
+    ${d.fotos && d.fotos.length ? `<h4>Fotos</h4><div>${d.fotos.map(f=>`<img src="${f}">`).join("")}</div>` : ""}
+  </div>`;
+}
+function toggleDrawer(proto){
+  const row = document.getElementById("drawer-"+proto);
+  row.style.display = row.style.display === "none" ? "table-row" : "none";
+}
+async function updateStatus(proto, status){
+  const r = await safeGet(`denuncia:${proto}`, true);
+  if(!r) return;
+  const d = JSON.parse(r.value);
+  d.status = status;
+  await window.storage.set(`denuncia:${proto}`, JSON.stringify(d), true);
+  renderAdminList();
+  refreshStats();
+}
+
+/* ---------- Stats na home ---------- */
+async function refreshStats(){
+  const idxRes = await safeGet("indice-protocolos", true);
+  if(!idxRes){ document.getElementById("statTotal").textContent="0"; document.getElementById("statResolvidas").textContent="0"; return; }
+  const idx = JSON.parse(idxRes.value);
+  let resolvidas = 0;
+  for(const proto of idx){
+    const r = await safeGet(`denuncia:${proto}`, true);
+    if(r && JSON.parse(r.value).status === "Resolvida") resolvidas++;
+  }
+  document.getElementById("statTotal").textContent = idx.length;
+  document.getElementById("statResolvidas").textContent = resolvidas;
+}
+
+/* ---------- Init ---------- */
+renderCatChips();
+renderCatGrid();
+refreshStats();
+</script>
+</body>
+</html>
